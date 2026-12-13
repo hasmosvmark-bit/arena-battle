@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Арена Выживания: Все Вселенные</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+  body { background: #101014; color: #eee; margin: 0; padding: 12px; display: flex; justify-content: center; }
+  .box { max-width: 760px; width: 100%; background: #1b1b20; padding: 18px; border-radius: 12px; border: 1px solid #2e2e38; }
+  h2, h3 { text-align: center; margin: 6px 0 14px; }
+  .hidden { display: none !important; }
+  .btn { width: 100%; padding: 12px; font-size: 15px; border-radius: 8px; border: none; margin-top: 8px; cursor: pointer; font-weight: bold; }
+  .btn-main { background: #d32f2f; color: #fff; font-size: 17px; }
+  .btn-main:hover { background: #b71c1c; }
+  .btn-uni { background: #282832; color: #fff; border: 1px solid #444454; text-align: left; padding-left: 16px; }
+  .btn-uni:hover { background: #363644; border-color: #d32f2f; }
+  .btn-back { background: #333; color: #ccc; font-size: 13px; margin-top: 14px; }
+  select { width: 100%; padding: 11px; font-size: 15px; border-radius: 8px; background: #26262e; color: #fff; border: 1px solid #444; margin-top: 6px; }
+  .arena { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .card { background: #24242b; padding: 12px; border-radius: 10px; width: 49%; border: 2px solid #383844; transition: 0.3s; }
+  .down { transform: rotate(4deg) translateY(6px); border-color: #ff9800; background: #332211; }
+  .badge { text-align: center; font-size: 12px; padding: 4px; background: #32323c; border-radius: 5px; margin-bottom: 8px; font-weight: bold; }
+  .bar-bg { background: #111; height: 10px; border-radius: 5px; overflow: hidden; margin: 3px 0 8px; }
+  .bar { height: 100%; width: 100%; transition: width 0.3s; }
+  .hp { background: #e53935; } .stam { background: #43a047; } .bal { background: #fb8c00; }
+  .dist { text-align: center; background: #26262e; padding: 7px; border-radius: 6px; margin-bottom: 10px; font-size: 14px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .grid button { background: #2e2e38; color: #fff; font-size: 13px; padding: 10px; cursor: pointer; border: 1px solid #444452; border-radius: 6px; }
+  .grid button:hover { background: #3d3d4a; }
+  .log { background: #0d0d10; height: 170px; overflow-y: auto; padding: 10px; border-radius: 8px; margin-top: 12px; font-size: 13px; line-height: 1.45; border: 1px solid #2c2c36; }
+  .log p { margin: 4px 0; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h2>⚔️ Реалистичная Арена Сражений</h2>
+
+  <!-- ЭКРАН 0: КНОПКА ИГРАТЬ -->
+  <div id="step-start">
+    <p style="text-align:center; color:#bbb;">Каноничные характеристики, травмы, нокдауны и способности персонажей.</p>
+    <button class="btn btn-main" onclick="goStep('step-uni')">▶️ ИГРАТЬ</button>
+  </div>
+
+  <!-- ЭКРАН 1: ВЫБОР ВСЕЛЕННОЙ -->
+  <div id="step-uni" class="hidden">
+    <h3>Шаг 1: Выбери вселенную противника</h3>
+    <button class="btn btn-uni" onclick="pickUni('forsaken_pre')">🟢 Roblox Forsaken (До попадания в Форс)</button>
+    <button class="btn btn-uni" onclick="pickUni('forsaken_post')">🔴 Roblox Forsaken (После попадания в Форс)</button>
+    <button class="btn btn-uni" onclick="pickUni('scp')">☢️ Фонд SCP (Аномалии)</button>
+    <button class="btn btn-uni" onclick="pickUni('sw_legacy')">⚔️ Stick War: Legacy</button>
+    <button class="btn btn-uni" onclick="pickUni('sw_saga')">🔥 Stick War: Saga</button>
+    <button class="btn btn-back" onclick="goStep('step-start')">⬅️ Назад</button>
+  </div>
+
+  <!-- ЭКРАН 2: ВЫБОР ТВОЕГО ПЕРСОНАЖА -->
+  <div id="step-player" class="hidden">
+    <h3>Шаг 2: Выбери своего персонажа / снаряжение</h3>
+    <select id="player-select">
+      <option value="normal">Обычный чел (100 ХП, кулаки)</option>
+      <option value="buff">Накачанный чел (135 ХП, тяжёлый удар, нокдауны)</option>
+      <option value="knife">Чел с ножом (100 ХП, кровотечение вблизи)</option>
+      <option value="pistol">Чел с пистолетом (100 ХП, 9 патронов)</option>
+    </select>
+    <button class="btn btn-main" onclick="goStep('step-enemy')">Далее: Выбрать врага ➡️</button>
+    <button class="btn btn-back" onclick="goStep('step-uni')">⬅️ Сменить вселенную</button>
+  </div>
+
+  <!-- ЭКРАН 3: ВЫБОР ВРАГА -->
+  <div id="step-enemy" class="hidden">
+    <h3 id="enemy-step-title">Шаг 3: Выбери противника</h3>
+    <select id="enemy-select"></select>
+    <button class="btn btn-main" onclick="startGame()">🔥 В БОЙ!</button>
+    <button class="btn btn-back" onclick="goStep('step-player')">⬅️ Сменить своего перса</button>
+  </div>
+
+  <!-- ЭКРАН 4: ПОЛЕ БОЯ -->
+  <div id="step-arena" class="hidden">
+    <div class="arena">
+      <div class="card" id="p-card">
+        <h3 id="p-name">Ты</h3>
+        <div class="badge" id="p-stat">На ногах</div>
+        <small>ХП: <span id="p-hp-t">100</span></small><div class="bar-bg"><div id="p-hp" class="bar hp"></div></div>
+        <small>Силы: <span id="p-st-t">100</span></small><div class="bar-bg"><div id="p-st" class="bar stam"></div></div>
+        <small id="ammo" style="color:#ffd54f; font-weight:bold;"></small>
+      </div>
+      <div class="card" id="e-card">
+        <h3 id="e-name">Враг</h3>
+        <div id="e-pass" style="font-size:11px; color:#ffd54f; text-align:center; margin-bottom:5px;"></div>
+        <div class="badge" id="e-stat">На ногах</div>
+        <small>ХП: <span id="e-hp-t">100</span></small><div class="bar-bg"><div id="e-hp" class="bar hp"></div></div>
+        <small>Баланс: <span id="e-bl-t">100</span></small><div class="bar-bg"><div id="e-bl" class="bar bal"></div></div>
+      </div>
+    </div>
+    <div class="dist">Дистанция: <b id="dist-t">Средняя (2 м)</b></div>
+    <div class="grid">
+      <button onclick="act('chin')">🥊 В подбородок (Нокдаун)</button>
+      <button onclick="act('stomach')">👊 В живот (Сбить дыхание)</button>
+      <button onclick="act('leg')">🦵 Лоу-кик (Сбить с ног)</button>
+      <button onclick="act('weapon')">🗡️/🔫 Оружие</button>
+      <button onclick="act('block')">🛡️ Глухой блок</button>
+      <button onclick="act('back')">👣 Отойти назад</button>
+      <button onclick="act('fwd')">🏃 Подойти ближе</button>
+      <button onclick="act('rest')">😮‍💨 Перевести дух</button>
+    </div>
+    <div class="log" id="log"></div>
+    <button class="btn btn-back" onclick="goStep('step-uni')">🔄 В главное меню</button>
+  </div>
+</div>
+<script>
+const GEARS = {
+  normal: { name: "Обычный чел", hp: 100, stam: 100, dmg: 12, wpn: "none", ammo: 0 },
+  buff:   { name: "Накачанный чел", hp: 135, stam: 85, dmg: 22, wpn: "none", ammo: 0 },
+  knife:  { name: "Чел с ножом", hp: 100, stam: 100, dmg: 12, wpn: "knife", ammo: 0 },
+  pistol: { name: "Чел с пистолетом", hp: 100, stam: 100, dmg: 10, wpn: "pistol", ammo: 9 }
+};
+
+const ENEMIES = {
+  // === ROBLOX FORSAKEN (ДО ФОРСА) ===
+  jane_pre:    { uni: "forsaken_pre", name: "Jane Doe (Обычная девушка)", hp: 80, bal: 55, dmg: 8, range: 1, heavy: false, skill: "none", pass: "Обычная девушка без оружия" },
+  john_pre:    { uni: "forsaken_pre", name: "John Doe (Обычный парень)", hp: 100, bal: 85, dmg: 13, range: 1, heavy: false, skill: "none", pass: "Честный рукопашный бой" },
+  noob_pre:    { uni: "forsaken_pre", name: "Noob (Обычный игрок)", hp: 100, bal: 65, dmg: 10, range: 1, heavy: false, skill: "bloxy_cola", pass: "Блокси-Кола (+15 ХП)" },
+  elliot_pre:  { uni: "forsaken_pre", name: "Elliot (Доставщик пиццы)", hp: 85, bal: 60, dmg: 9, range: 1, heavy: false, skill: "pizza_heal", pass: "Горячая пицца (+20 ХП)" },
+  cool_pre:    { uni: "forsaken_pre", name: "c00lkidd (Подросток)", hp: 75, bal: 50, dmg: 11, range: 1, heavy: false, skill: "brick_throw", pass: "Кидается кирпичами" },
+  chance_pre:  { uni: "forsaken_pre", name: "Chance (Игрок)", hp: 90, bal: 70, dmg: 25, range: 3, heavy: false, skill: "flintlock", pass: "Кремневый пистолет (осечка)" },
+  two_pre:     { uni: "forsaken_pre", name: "Two Time (Культист)", hp: 80, bal: 65, dmg: 15, range: 1, heavy: false, skill: "ritual_stab", pass: "Ритуальный кинжал" },
+  taph_pre:    { uni: "forsaken_pre", name: "Taph (Подрывник)", hp: 90, bal: 75, dmg: 16, range: 2, heavy: false, skill: "tripwire", pass: "Ставит растяжки" },
+  n7_pre:      { uni: "forsaken_pre", name: "007n7 (Хакер)", hp: 90, bal: 70, dmg: 12, range: 2, heavy: false, skill: "c00lgui_clone", pass: "c00lgui клон" },
+  shed_pre:    { uni: "forsaken_pre", name: "Shedletsky (Мечник)", hp: 105, bal: 90, dmg: 24, range: 1, heavy: false, skill: "fried_chicken", pass: "Меч + Курица (+25 ХП)" },
+  guest_pre:   { uni: "forsaken_pre", name: "Guest 1337 (Солдат с пушкой)", hp: 115, bal: 105, dmg: 38, range: 3, heavy: false, skill: "soldier_gun", pass: "Армейский огнестрел" },
+  dusek_pre:   { uni: "forsaken_pre", name: "Dusekkar (Маг)", hp: 100, bal: 75, dmg: 26, range: 3, heavy: false, skill: "plasma_beam", pass: "Магия (сквозь блок)" },
+  build_pre:   { uni: "forsaken_pre", name: "Builderman (Админ Roblox)", hp: 110, bal: 90, dmg: 45, range: 2, heavy: false, skill: "ban_hammer", pass: "Ban Hammer (шанс ваншота!)" },
+
+  // === ROBLOX FORSAKEN (ПОСЛЕ ФОРСА) ===
+  jane_post:   { uni: "forsaken_post", name: "Jane Doe (С топором!)", hp: 60, bal: 85, dmg: 55, range: 1, heavy: false, skill: "axe_cleave", pass: "Тяжёлый топор + щит" },
+  noob_post:   { uni: "forsaken_post", name: "Noob (Выживший)", hp: 100, bal: 75, dmg: 12, range: 1, heavy: false, skill: "slateskin", pass: "Slateskin (-70% урона)" },
+  elliot_post: { uni: "forsaken_post", name: "Elliot (Поддержка)", hp: 80, bal: 65, dmg: 10, range: 2, heavy: false, skill: "rush_pizza", pass: "Rush Hour + Пицца" },
+  two_post:    { uni: "forsaken_post", name: "Two Time (Страж)", hp: 80, bal: 70, dmg: 25, range: 1, heavy: false, skill: "second_life", pass: "Вторая жизнь (40 ХП)" },
+  build_post:  { uni: "forsaken_post", name: "Builderman (Инженер)", hp: 90, bal: 80, dmg: 15, range: 3, heavy: false, skill: "sentry", pass: "Мини-турель" },
+  chance_post: { uni: "forsaken_post", name: "Chance (Стрелок)", hp: 90, bal: 75, dmg: 45, range: 3, heavy: false, skill: "flintlock", pass: "Кремневый пистолет" },
+  dusek_post:  { uni: "forsaken_post", name: "Dusekkar (Поддержка)", hp: 90, bal: 75, dmg: 24, range: 3, heavy: false, skill: "plasma_beam", pass: "Plasma Beam (сквозь блок)" },
+  n7_post:     { uni: "forsaken_post", name: "007n7 (Выживальщик)", hp: 90, bal: 75, dmg: 14, range: 2, heavy: false, skill: "c00lgui_clone", pass: "Клон отвлекает удары" },
+  taph_post:   { uni: "forsaken_post", name: "Taph (Сапёр)", hp: 90, bal: 80, dmg: 28, range: 2, heavy: false, skill: "subspace_mine", pass: "Subspace Tripmine" },
+  shed_post:   { uni: "forsaken_post", name: "Shedletsky (Страж)", hp: 100, bal: 95, dmg: 30, range: 1, heavy: false, skill: "slash_chicken", pass: "Linked Sword + Курица" },
+  guest_post:  { uni: "forsaken_post", name: "Guest 1337 (Страж)", hp: 110, bal: 115, dmg: 25, range: 1, heavy: false, skill: "parry_punch", pass: "Parry Punch (нокдаун)" },
+  cool_post:   { uni: "forsaken_post", name: "c00lkidd (Убийца)", hp: 1000, bal: 200, dmg: 26, range: 2, heavy: true, skill: "walkspeed", pass: "Walkspeed Override" },
+  jason_post:  { uni: "forsaken_post", name: "Slasher / Jason (Убийца)", hp: 2000, bal: 300, dmg: 28, range: 1, heavy: true, skill: "gashing_wound", pass: "Gashing Wound" },
+  noli_post:   { uni: "forsaken_post", name: "Noli (Убийца)", hp: 2222, bal: 250, dmg: 25, range: 2, heavy: true, skill: "void_rush", pass: "Void Rush (53 ур. каждые 2 хода)" },
+  john_post:   { uni: "forsaken_post", name: "John Doe (Убийца)", hp: 2300, bal: 350, dmg: 28, range: 2, heavy: true, skill: "corrupt_energy", pass: "Шипы из земли" },
+  "1x1":       { uni: "forsaken_post", name: "1x1x1x1 (Убийца)", hp: 2500, bal: 320, dmg: 28, range: 3, heavy: true, skill: "mass_infection", pass: "Mass Infection (яд)" },
+  g666_post:   { uni: "forsaken_post", name: "Guest 666 (Убийца)", hp: 2800, bal: 350, dmg: 32, range: 2, heavy: true, skill: "blood_hunt", pass: "Кровавая охота" },
+  nosferatu:   { uni: "forsaken_post", name: "Nosferatu (Убийца)", hp: 3000, bal: 280, dmg: 30, range: 2, heavy: true, skill: "hunters_feast", pass: "Стая летучих мышей" },
+
+  // === ФОНД SCP ===
+  scp173:      { uni: "scp", name: "SCP-173 (Скульптура)", hp: 1500, bal: 999, dmg: 95, range: 1, heavy: true, skill: "blink_snap", pass: "Бетон (иммунитет к кулакам/ножу), ломает шею" },
+  scp049:      { uni: "scp", name: "SCP-049 (Чумной доктор)", hp: 120, bal: 80, dmg: 100, range: 1, heavy: false, skill: "death_touch", pass: "Обычное тело, но касание вблизи СМЕРТЕЛЬНО" },
+  scp096:      { uni: "scp", name: "SCP-096 (Скромник)", hp: 3500, bal: 400, dmg: 85, range: 2, heavy: true, skill: "shy_rage", pass: "Неудержимая ярость" },
+  scp106:      { uni: "scp", name: "SCP-106 (Старик)", hp: 2500, bal: 300, dmg: 45, range: 1, heavy: true, skill: "corrosion", pass: "Коррозия и урон сквозь блок" },
+  scp939:      { uni: "scp", name: "SCP-939 (Хищник)", hp: 350, bal: 180, dmg: 42, range: 1, heavy: false, skill: "none", pass: "Мощные челюсти" },
+  scp076:      { uni: "scp", name: "SCP-076-2 (Авель)", hp: 600, bal: 220, dmg: 55, range: 1, heavy: false, skill: "none", pass: "Чёрные клинки и скорость" },
+  scp682:      { uni: "scp", name: "SCP-682 (Рептилия)", hp: 9999, bal: 999, dmg: 80, range: 2, heavy: true, skill: "adapt_regen", pass: "Регенерация (+150 ХП/ход)" },
+  scp035:      { uni: "scp", name: "SCP-035 (Маска)", hp: 110, bal: 75, dmg: 22, range: 2, heavy: false, skill: "acid_spit", pass: "Плюётся кислотой" },
+  scp3199:     { uni: "scp", name: "SCP-3199 (Опровергнутые)", hp: 240, bal: 130, dmg: 34, range: 1, heavy: false, skill: "none", pass: "Быстрые когти" },
+  scp049_2:    { uni: "scp", name: "SCP-049-2 (Зомби)", hp: 95, bal: 60, dmg: 18, range: 1, heavy: false, skill: "none", pass: "Не чувствует боли" },
+  scp1048:     { uni: "scp", name: "SCP-1048-A (Ушной медведь)", hp: 60, bal: 40, dmg: 35, range: 3, heavy: false, skill: "ear_scream", pass: "Пронзительный визг на дистанции" },
+
+  // === STICK WAR: LEGACY ===
+  sw_miner:    { uni: "sw_legacy", name: "Шахтёр (Miner)", hp: 80, bal: 55, dmg: 12, range: 1, heavy: false, skill: "none", pass: "Бьёт киркой" },
+  sw_sword:    { uni: "sw_legacy", name: "Мечник (Swordwrath)", hp: 100, bal: 80, dmg: 20, range: 1, heavy: false, skill: "rage_slash", pass: "Ярость (быстрый удар)" },
+  sw_arch:     { uni: "sw_legacy", name: "Лучник (Archidon)", hp: 80, bal: 60, dmg: 24, range: 3, heavy: false, skill: "headshot", pass: "Выстрел в голову издалека" },
+  sw_spear:    { uni: "sw_legacy", name: "Копьеносец (Spearton)", hp: 220, bal: 180, dmg: 28, range: 2, heavy: false, skill: "shield_wall", pass: "Щит (блокирует пули)" },
+  sw_magi:     { uni: "sw_legacy", name: "Магикилл (Magikill)", hp: 100, bal: 65, dmg: 42, range: 3, heavy: false, skill: "blast_wave", pass: "Взрывная волна (отбрасывает)" },
+  sw_giant:    { uni: "sw_legacy", name: "Гигант (Giant)", hp: 1000, bal: 600, dmg: 65, range: 2, heavy: true, skill: "earthquake", pass: "Удар дубиной (гарант. нокдаун)" },
+  sw_dead:     { uni: "sw_legacy", name: "Зомби (Dead)", hp: 110, bal: 70, dmg: 18, range: 1, heavy: false, skill: "poison_bite", pass: "Ядовитый укус" },
+  sw_kai:      { uni: "sw_legacy", name: "Кай Всадник (Kai Rider)", hp: 450, bal: 240, dmg: 38, range: 2, heavy: true, skill: "poison_bite", pass: "Тёмное копьё и некромантия" },
+  sw_griffon:  { uni: "sw_legacy", name: "Грифон Великий (Griffon)", hp: 2500, bal: 999, dmg: 90, range: 2, heavy: true, skill: "earthquake", pass: "Король гигантов" },
+
+  // === STICK WAR: SAGA ===
+  sw_jugger:   { uni: "sw_saga", name: "Джаггернайт (Juggerknight)", hp: 320, bal: 260, dmg: 36, range: 1, heavy: true, skill: "charge_stun", pass: "Тяжёлая броня Хаоса + таран" },
+  sw_crawler:  { uni: "sw_saga", name: "Ползун (Crawler)", hp: 70, bal: 50, dmg: 19, range: 1, heavy: false, skill: "none", pass: "Стремительный прыжок" },
+  sw_bomber:   { uni: "sw_saga", name: "Подрывник (Bomber)", hp: 50, bal: 40, dmg: 95, range: 1, heavy: false, skill: "kamikaze", pass: "Взрывается вплотную (95 ур.!)" },
+  sw_eclipse:  { uni: "sw_saga", name: "Эклипсор (Eclipsor)", hp: 130, bal: 150, dmg: 26, range: 3, heavy: false, skill: "fly_dodge", pass: "Летает (не достать по ногам)" },
+  sw_shadow:   { uni: "sw_saga", name: "Теневой клинок (Shadowrath)", hp: 140, bal: 110, dmg: 44, range: 1, heavy: false, skill: "shinobi_strike", pass: "Крит из тени" },
+  sw_merik:    { uni: "sw_saga", name: "Мерик (Meric)", hp: 90, bal: 65, dmg: 12, range: 3, heavy: false, skill: "meric_heal", pass: "Лечит себя (+35 ХП)" },
+  sw_atropos:  { uni: "sw_saga", name: "Атропос / Генерал Хаоса", hp: 550, bal: 300, dmg: 48, range: 2, heavy: true, skill: "chaos_slash", pass: "Магия Хаоса и меч" }
+};
+
+function goStep(stepId) {
+  ["step-start", "step-uni", "step-player", "step-enemy", "step-arena"].forEach(id => {
+    document.getElementById(id).classList.add("hidden");
+  });
+  document.getElementById(stepId).classList.remove("hidden");
+}
+
+function pickUni(uniKey) {
+  const sel = document.getElementById("enemy-select");
+  sel.innerHTML = "";
+  for (let key in ENEMIES) {
+    if (ENEMIES[key].uni === uniKey) {
+      let opt = document.createElement("option");
+      opt.value = key;
+      opt.innerText = `${ENEMIES[key].name} [ХП: ${ENEMIES[key].hp}]`;
+      sel.appendChild(opt);
+    }
+  }
+  goStep("step-player");
+}
+let p = {}, e = {}, dist = 2, pDown = 0, eDown = 0, pBlock = false;
+let bleed = 0, poison = 0, eShield = 0, eBuff = 0, turnCount = 0, gameOver = false;
+
+function log(msg, color = "#eee") {
+  const box = document.getElementById("log");
+  box.innerHTML += `<p style="color:${color}">${msg}</p>`;
+  box.scrollTop = box.scrollHeight;
+}
+
+function updateUI() {
+  const distNames = { 1: "Вплотную (0.5 м)", 2: "Средняя (2 м)", 3: "Дальняя (5 м)" };
+  document.getElementById("dist-t").innerText = distNames[dist];
+
+  document.getElementById("p-hp-t").innerText = Math.max(0, Math.round(p.hp));
+  document.getElementById("p-hp").style.width = Math.max(0, (p.hp / p.maxHp) * 100) + "%";
+  document.getElementById("p-st-t").innerText = Math.max(0, Math.round(p.stam));
+  document.getElementById("p-st").style.width = Math.max(0, (p.stam / p.maxStam) * 100) + "%";
+
+  let pStatus = pDown > 0 ? `😵 НА ПОЛУ (${pDown} ход)` : "На ногах";
+  if (poison > 0) pStatus += ` | 🤢 Яд (${poison})`;
+  document.getElementById("p-stat").innerText = pStatus;
+  document.getElementById("p-card").className = pDown > 0 ? "card down" : "card";
+  document.getElementById("ammo").innerText = p.wpn === "pistol" ? `🔫 Патроны: ${p.ammo}/9` : (p.wpn === "knife" ? "🗡️ Нож в руке" : "👊 Рукопашный бой");
+
+  document.getElementById("e-hp-t").innerText = Math.max(0, Math.round(e.hp));
+  document.getElementById("e-hp").style.width = Math.max(0, (e.hp / e.maxHp) * 100) + "%";
+  document.getElementById("e-bl-t").innerText = Math.max(0, Math.round(e.bal));
+  document.getElementById("e-bl").style.width = Math.max(0, (e.bal / e.maxBal) * 100) + "%";
+
+  let eStatus = eDown > 0 ? `😵 НА ЗЕМЛЕ (${eDown} ход)` : "На ногах";
+  if (eShield > 0) eStatus += ` | 🛡️ Броня (${Math.round(eShield)})`;
+  document.getElementById("e-stat").innerText = eStatus;
+  document.getElementById("e-card").className = eDown > 0 ? "card down" : "card";
+}
+
+function startGame() {
+  const g = GEARS[document.getElementById("player-select").value];
+  const en = ENEMIES[document.getElementById("enemy-select").value];
+  p = { ...g, maxHp: g.hp, maxStam: g.stam };
+  e = { ...en, maxHp: en.hp, maxBal: en.bal, revived: false };
+  dist = 2; pDown = 0; eDown = 0; bleed = 0; poison = 0; eBuff = 0; turnCount = 0; gameOver = false;
+  eShield = (e.skill === "axe_cleave") ? 30 : 0;
+
+  document.getElementById("p-name").innerText = p.name;
+  document.getElementById("e-name").innerText = e.name;
+  document.getElementById("e-pass").innerText = "✨ " + e.pass;
+  goStep("step-arena");
+  document.getElementById("log").innerHTML = "";
+  log(`⚔️ Бой начался! Противник: ${e.name} (ХП: ${e.hp}).`, "#4fc3f7");
+  if (eShield > 0) log(`🛡️ У ${e.name} активна броня Shatterpoint (+30 щита)!`, "#90caf9");
+  updateUI();
+}
+
+function damageEnemy(rawDmg, isBullet = false) {
+  if (e.skill === "c00lgui_clone" && Math.random() < 0.35) {
+    log("🌀 Ты ударил клона 007n7! Настоящий ушёл от атаки!", "#ce93d8");
+    return false;
+  }
+  if (eBuff > 0 && e.skill === "slateskin") {
+    rawDmg *= 0.3;
+    log("🪨 Каменная кожа Noob поглотила 70% урона!", "#b0bec5");
+  }
+  if (isBullet && e.skill === "shield_wall" && eDown === 0 && Math.random() < 0.7) {
+    rawDmg *= 0.2;
+    log("🛡️ Копьеносец закрылся щитом! Пуля срикошетила!", "#90caf9");
+  }
+  if (!isBullet && e.skill === "blink_snap") {
+    rawDmg *= 0.1;
+    log("🗿 Бетон и арматура! Обычный удар почти не царапает SCP-173!", "#bdbdbd");
+  }
+  if (eShield > 0) {
+    let absorbed = Math.min(eShield, rawDmg * 0.7);
+    eShield -= absorbed; rawDmg -= absorbed;
+    log(`🛡️ Броня Shatterpoint поглотила ${Math.round(absorbed)} урона!`, "#90caf9");
+  }
+  e.hp -= rawDmg;
+  return true;
+}
+
+function act(type) {
+  if (gameOver) return;
+  pBlock = false;
+
+  if (pDown > 0) {
+    pDown--;
+    log(pDown === 0 ? "💪 Ты поднялся на ноги!" : "😵 Ты лежишь на земле и пытаешься встать...", "#ffb74d");
+    enemyTurn(); return;
+  }
+
+  if (type === "back") {
+    if (dist < 3) { dist++; log("👣 Ты отступил назад."); }
+    else { log("⚠️ Дальше отступать некуда!"); return; }
+  } else if (type === "fwd") {
+    if (dist > 1) { dist--; log("🏃 Ты сократил дистанцию."); }
+    else { log("⚠️ Вы уже вплотную!"); return; }
+  } else if (type === "rest") {
+    p.stam = Math.min(p.maxStam, p.stam + 30);
+    log("😮‍💨 Ты перевёл дух (+30 сил).", "#81c784");
+  } else if (type === "block") {
+    pBlock = true; p.stam = Math.min(p.maxStam, p.stam + 10);
+    log("🛡️ Ты встал в глухой блок.", "#90caf9");
+  } else if (["chin", "stomach", "leg"].includes(type)) {
+    if (dist > 1) { log("❌ Слишком далеко! Подойди ближе.", "#ef5350"); return; }
+    if (p.stam < 15) { log("❌ Нет сил на удар! Отдохни.", "#ef5350"); return; }
+    p.stam -= 15;
+
+    if (e.skill === "fly_dodge" && (type === "leg" || type === "stomach") && eDown === 0) {
+      log("🦅 Эклипсор парит в воздухе — удар по ногам/корпусу не достал!", "#ffb74d");
+      enemyTurn(); return;
+    }
+
+    if (type === "chin") {
+      if (Math.random() < (eDown > 0 ? 0.85 : 0.65)) {
+        let dmg = p.dmg * 1.4;
+        if (damageEnemy(dmg)) { e.bal -= 45; log(`🥊 Точный хук в подбородок! (-${Math.round(dmg)} ХП)`, "#ffd54f"); checkKnockdown(0.45); }
+      } else { log("💨 Промах! Враг уклонился от удара в голову."); }
+    } else if (type === "stomach") {
+      if (Math.random() < 0.8) {
+        let dmg = p.dmg * 1.1;
+        if (damageEnemy(dmg)) { e.bal -= 30; log(`👊 Удар в солнечное сплетение! (-${Math.round(dmg)} ХП)`, "#ffd54f"); checkKnockdown(0.25); }
+      } else { log("💨 Враг успел напрячь пресс, удар вскользь."); }
+    } else if (type === "leg") {
+      let dmg = p.dmg * 0.8;
+      if (damageEnemy(dmg)) { e.bal -= 50; log(`🦵 Мощный лоу-кик по ноге! (-${Math.round(dmg)} ХП)`, "#ffd54f"); checkKnockdown(0.40); }
+    }
+  } else if (type === "weapon") {
+    if (p.wpn === "none") { log("❌ У тебя нет оружия, только кулаки!", "#ef5350"); return; }
+    if (p.wpn === "knife") {
+      if (dist > 1) { log("❌ С ножом нужно подойти вплотную!", "#ef5350"); return; }
+      if (p.stam < 12) { log("❌ Мало сил для взмаха!", "#ef5350"); return; }
+      p.stam -= 12;
+      if (damageEnemy(26)) { bleed += 7; log("🗡️ Глубокий порез ножом! (-26 ХП + кровотечение)", "#ff8a65"); }
+    } else if (p.wpn === "pistol") {
+      if (p.ammo <= 0) { log("🔫 Щёлк! Патроны закончились!", "#ef5350"); return; }
+      p.ammo--;
+      let hitChance = dist === 1 ? 0.95 : (dist === 2 ? 0.80 : 0.65);
+      if (Math.random() < hitChance) {
+        let dmg = e.heavy ? 35 : 55;
+        if (damageEnemy(dmg, true)) { e.bal -= 45; log(`🔫 БАХ! Пуля попала в цель! (-${dmg} ХП)`, "#ff5252"); checkKnockdown(0.35); }
+      } else { log("🔫 БАХ! Пуля прошла мимо!"); }
+    }
+  }
+  enemyTurn();
+}
+
+function checkKnockdown(chance) {
+  if (eDown > 0 || e.bal >= 900) return;
+  let realChance = e.heavy ? chance * 0.35 : chance;
+  if (e.bal <= 0 || Math.random() < realChance) {
+    eDown = 2; e.bal = e.maxBal * 0.5;
+    log(`💥 ${e.name} ПОТЕРЯЛ РАВНОВЕСИЕ И РУХНУЛ НА ЗЕМЛЮ!`, "#ff9800");
+  }
+}
+
+function enemyTurn() {
+  turnCount++;
+  if (eBuff > 0) eBuff--;
+  if (bleed > 0 && e.hp > 0 && e.skill !== "blink_snap") {
+    e.hp -= bleed; log(`🩸 ${e.name} теряет ${bleed} ХП от кровотечения.`, "#e57373");
+    bleed = Math.max(0, bleed - 1);
+  }
+  if (poison > 0 && p.hp > 0) {
+    p.hp -= 6; poison--; log("🤢 Ты теряешь 6 ХП от яда!", "#aed581");
+  }
+  if (e.skill === "adapt_regen" && e.hp > 0) {
+    e.hp = Math.min(e.maxHp, e.hp + 150);
+    log("🦎 SCP-682 мгновенно регенерирует ткани (+150 ХП)!", "#81c784");
+  }
+  if (e.hp <= 0 && e.skill === "second_life" && !e.revived) {
+    e.revived = true; e.hp = 40;
+    log("🔮 Two Time приносит себя в жертву и ВОСКРЕСАЕТ (40 ХП)!", "#ce93d8");
+    updateUI(); return;
+  }
+  if (e.hp <= 0) {
+    e.hp = 0; gameOver = true;
+    log(`🏆 НЕВЕРОЯТНО! ${e.name} повержен!`, "#66bb6a");
+    updateUI(); return;
+  }
+  if (eDown > 0) {
+    eDown--;
+    log(eDown === 0 ? `⚠️ ${e.name} поднялся на ноги!` : `⏳ ${e.name} лежит на земле и встаёт...`, "#ffb74d");
+    updateUI(); return;
+  }
+
+  if (["bloxy_cola", "fried_chicken", "pizza_heal", "slash_chicken", "rush_pizza", "meric_heal"].includes(e.skill) && e.hp < e.maxHp * 0.6 && Math.random() < 0.45) {
+    let heal = e.skill === "bloxy_cola" ? 15 : 30;
+    e.hp = Math.min(e.maxHp, e.hp + heal);
+    log(`✨ ${e.name} использует лечение (+${heal} ХП)!`, "#81c784");
+    if (e.skill === "rush_pizza" && dist < 3) { dist++; log("🏃 Elliot активирует Rush Hour и отбегает!"); }
+    updateUI(); return;
+  }
+  if (e.skill === "sentry" && turnCount > 1) {
+    p.hp -= 7; log("⚙️ Мини-турель Builderman стреляет в тебя (-7 ХП)!", "#ffb74d");
+  }
+
+  if (dist > e.range) {
+    dist--;
+    if (e.skill === "tripwire" || e.skill === "subspace_mine") {
+      p.hp -= 15; pDown = 1;
+      log("💣 Ты наступил на растяжку/мину Taph! Взрыв сбил тебя с ног (-15 ХП)!", "#ff9800");
+    } else {
+      log(`👣 ${e.name} сближается с тобой!`);
+    }
+  } else {
+    let dmg = e.dmg * (0.85 + Math.random() * 0.3);
+    let ignoreBlock = false;
+
+    if (e.skill === "ban_hammer" && Math.random() < 0.3) {
+      dmg = 999; ignoreBlock = true;
+      log("🔨 Builderman достаёт BAN HAMMER и БАНИТ тебя с сервера!", "#ff174d");
+    } else if (e.skill === "void_rush" && turnCount % 2 === 0) {
+      dmg = 53; log("🌌 Noli применяет VOID RUSH! Сокрушительный рывок из пустоты!", "#ba68c8");
+    } else if (e.skill === "flintlock") {
+      if (Math.random() < 0.25) { e.hp -= 15; log("💥 Пистолет Chance взорвался у него в руках (-15 ХП)!", "#ffd54f"); updateUI(); return; }
+      log("🔫 Chance стреляет из кремневого пистолета!");
+    } else if (e.skill === "plasma_beam" || e.skill === "corrosion") {
+      ignoreBlock = true; log(`🔮 ${e.name} атакует сквозь защиту!`);
+    } else if (e.skill === "slateskin" && Math.random() < 0.3) {
+      eBuff = 2; log("🧪 Noob выпил зелье Slateskin (броня на 2 хода)!");
+    } else if (e.skill === "kamikaze") {
+      dmg = 95; e.hp = 0; log("💥 ПОДРЫВНИК (BOMBER) ВЗОРВАЛСЯ ВПЛОТНУЮ К ТЕБЕ!", "#ff5252");
+    } else if (e.skill === "death_touch") {
+      dmg = 100; ignoreBlock = true; log("☠️ SCP-049 коснулся твоей кожи! Мгновенная смерть!", "#d32f2f");
+    } else if (e.skill === "blink_snap") {
+      dmg = 95; ignoreBlock = true; log("🗿 Ты моргнул... Слышен хруст шейных позвонков!", "#d32f2f");
+    } else if (e.skill === "poison_bite" || e.skill === "mass_infection") {
+      poison = 3; log("☣️ Атака наложила на тебя сильное отравление!", "#aed581");
+    } else if (e.skill === "axe_cleave") {
+      log("🪓 Jane Doe наносит чудовищный удар топором!", "#ff5252");
+    }
+
+    if (pBlock && !ignoreBlock) {
+      dmg *= 0.35; log(`🛡️ Блок смягчил удар ${e.name} (-${Math.round(dmg)} ХП)!`, "#90caf9");
+    } else {
+      log(`💢 ${e.name} наносит ${Math.round(dmg)} урона!`, "#ef5350");
+      if ((e.heavy || dmg >= 35) && Math.random() < 0.35 && pDown === 0) {
+        pDown = 1; log("💫 От страшной силы удара ты рухнул на землю!", "#ff9800");
+      }
+    }
+    p.hp -= dmg;
+  }
+
+  if (p.hp <= 0) {
+    p.hp = 0; gameOver = true;
+    log(`💀 ТЫ ПОГИБ от рук ${e.name}.`, "#d32f2f");
+  }
+  updateUI();
+}
+</script>
+</body>
+</html>
